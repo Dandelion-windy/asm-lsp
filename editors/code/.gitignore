@@ -1,0 +1,6 @@
+out
+bin
+asm-lsp.vsix
+node_modules
+client/server
+.vscode-test

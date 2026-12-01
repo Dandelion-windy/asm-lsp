@@ -1,0 +1,162 @@
+{
+    "name": "asm-lsp",
+    "version": "1.0.0",
+    "description": "Language Server for Assembly",
+    "scripts": {
+        "vscode:prepublish": "npm run build-base -- --minify",
+        "package": "vsce package -o asm-lsp.vsix",
+        "build-base": "esbuild ./src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --target=node16",
+        "build": "npm run build-base -- --sourcemap",
+        "watch": "npm run build-base -- --sourcemap --watch",
+        "lint:check": "eslint ./src --ext .ts,.tsx",
+        "lint:fix": "npm run lint -- --fix",
+        "format:check": "prettier --check .",
+        "format:fix": "prettier --write .",
+        "typecheck": "tsc"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/bergercookie/asm-lsp.git"
+    },
+    "keywords": [
+        "asm"
+    ],
+    "author": "Nikos Koukis",
+    "license": "BSD-2-Clause",
+    "bugs": {
+        "url": "https://github.com/bergercookie/asm-lsp/issues"
+    },
+    "homepage": "https://github.com/bergercookie/asm-lsp#readme",
+    "engines": {
+        "vscode": "^1.75.0"
+    },
+    "activationEvents": [
+        "onLanguage:asm",
+        "onLanguage:riscv",
+        "onLanguage:arm",
+        "onLanguage:arm64",
+        "onLanguage:x86",
+        "onCommand:asm-lsp.selectArchitecture"
+    ],
+    "main": "./out/extension",
+    "contributes": {
+        "commands": [
+            {
+                "command": "asm-lsp.selectArchitecture",
+                "title": "Select Assembly Architecture",
+                "category": "ASM-LSP"
+            }
+        ],
+        "languages": [
+            {
+                "id": "asm",
+                "aliases": [
+                    "Assembly",
+                    "asm"
+                ],
+                "extensions": [
+                    ".s",
+                    ".S",
+                    ".asm",
+                    ".inc"
+                ],
+                "configuration": "./language-configuration.json"
+            },
+            {
+                "id": "riscv",
+                "aliases": [
+                    "RISC-V Assembly",
+                    "RISC-V",
+                    "riscv"
+                ],
+                "extensions": [
+                    ".riscv"
+                ],
+                "configuration": "./language-configuration.json"
+            },
+            {
+                "id": "arm",
+                "aliases": [
+                    "ARM Assembly",
+                    "ARM",
+                    "arm"
+                ],
+                "extensions": [
+                    ".arm"
+                ],
+                "configuration": "./language-configuration.json"
+            },
+            {
+                "id": "arm64",
+                "aliases": [
+                    "ARM64 Assembly",
+                    "AArch64 Assembly",
+                    "arm64",
+                    "aarch64"
+                ],
+                "extensions": [
+                    ".arm64",
+                    ".aarch64"
+                ],
+                "configuration": "./language-configuration.json"
+            },
+            {
+                "id": "x86",
+                "aliases": [
+                    "x86 Assembly",
+                    "x86",
+                    "x86_64 Assembly",
+                    "x86-64"
+                ],
+                "extensions": [
+                    ".x86",
+                    ".nasm"
+                ],
+                "configuration": "./language-configuration.json"
+            }
+        ],
+        "grammars": [
+            {
+                "language": "asm",
+                "scopeName": "source.asm",
+                "path": "./syntaxes/asm.tmLanguage.json"
+            },
+            {
+                "language": "riscv",
+                "scopeName": "source.asm.riscv",
+                "path": "./syntaxes/riscv.tmLanguage.json"
+            },
+            {
+                "language": "arm",
+                "scopeName": "source.asm.arm",
+                "path": "./syntaxes/arm.tmLanguage.json"
+            },
+            {
+                "language": "arm64",
+                "scopeName": "source.asm.arm",
+                "path": "./syntaxes/arm.tmLanguage.json"
+            },
+            {
+                "language": "x86",
+                "scopeName": "source.asm.x86",
+                "path": "./syntaxes/x86.tmLanguage.json"
+            }
+        ]
+    },
+    "publisher": "asm-lsp",
+    "devDependencies": {
+        "@types/node": "^18.14.6",
+        "@types/vscode": "^1.75.1",
+        "@typescript-eslint/eslint-plugin": "^7.1.0",
+        "@typescript-eslint/parser": "^7.1.0",
+        "@vscode/test-electron": "^2.3.9",
+        "@vscode/vsce": "^2.29.0",
+        "esbuild": "^0.23.0",
+        "eslint": "^8.57.0",
+        "typescript": "^5.3.3",
+        "prettier": "^3.0.0"
+    },
+    "dependencies": {
+        "vscode-languageclient": "^9.0.1"
+    }
+}

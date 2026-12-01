@@ -1,0 +1,226 @@
+{
+    "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+    "name": "RISC-V Assembly",
+    "scopeName": "source.asm.riscv",
+    "patterns": [
+        { "include": "#preprocessor" },
+        { "include": "#comments" },
+        { "include": "#strings" },
+        { "include": "#labels" },
+        { "include": "#relocations" },
+        { "include": "#directives" },
+        { "include": "#instructions-control" },
+        { "include": "#instructions" },
+        { "include": "#registers" },
+        { "include": "#modifiers" },
+        { "include": "#numbers" },
+        { "include": "#operators" },
+        { "include": "#punctuation" }
+    ],
+    "repository": {
+        "preprocessor": {
+            "patterns": [
+                {
+                    "name": "meta.preprocessor.include.riscv",
+                    "match": "^\\s*(#\\s*include(?:_next)?)\\s+(<[^>]+>|\"[^\"]+\")",
+                    "captures": {
+                        "1": { "name": "keyword.control.directive.preprocessor.riscv" },
+                        "2": { "name": "string.quoted.other.include.riscv" }
+                    }
+                },
+                {
+                    "name": "keyword.control.directive.preprocessor.riscv",
+                    "match": "^\\s*#\\s*(?:define|undef|ifdef|ifndef|if|elif|else|endif|pragma|error|warning|line)\\b"
+                }
+            ]
+        },
+        "comments": {
+            "patterns": [
+                {
+                    "name": "comment.block.riscv",
+                    "begin": "/\\*",
+                    "end": "\\*/",
+                    "captures": {
+                        "0": { "name": "punctuation.definition.comment.riscv" }
+                    }
+                },
+                {
+                    "name": "comment.line.double-slash.riscv",
+                    "match": "//.*$"
+                },
+                {
+                    "name": "comment.line.number-sign.riscv",
+                    "match": "#.*$"
+                }
+            ]
+        },
+        "strings": {
+            "patterns": [
+                {
+                    "name": "string.quoted.double.riscv",
+                    "begin": "\"",
+                    "end": "\"",
+                    "patterns": [
+                        {
+                            "name": "constant.character.escape.riscv",
+                            "match": "\\\\(?:[abfnrtv\\\\\"'?]|[0-7]{1,3}|x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})"
+                        }
+                    ]
+                },
+                {
+                    "name": "string.quoted.single.riscv",
+                    "begin": "'",
+                    "end": "'",
+                    "patterns": [
+                        {
+                            "name": "constant.character.escape.riscv",
+                            "match": "\\\\(?:[abfnrtv\\\\\"'?]|[0-7]{1,3}|x[0-9a-fA-F]{1,2})"
+                        }
+                    ]
+                }
+            ]
+        },
+        "labels": {
+            "patterns": [
+                {
+                    "match": "(?<![A-Za-z0-9_.$])([A-Za-z_.$][A-Za-z0-9_.$]*)(:{1,2})",
+                    "captures": {
+                        "1": { "name": "entity.name.function.label.riscv" },
+                        "2": { "name": "punctuation.separator.label.riscv" }
+                    }
+                },
+                {
+                    "match": "(?<![A-Za-z0-9_.$])(\\d+)(:)",
+                    "captures": {
+                        "1": { "name": "entity.name.function.label.riscv" },
+                        "2": { "name": "punctuation.separator.label.riscv" }
+                    }
+                },
+                {
+                    "name": "entity.name.function.label.riscv",
+                    "match": "(?<![A-Za-z0-9_.$])\\d+[fb](?![A-Za-z0-9_.$])"
+                }
+            ]
+        },
+        "relocations": {
+            "patterns": [
+                {
+                    "name": "support.function.relocation.riscv",
+                    "match": "%(?:hi|lo|pcrel_hi|pcrel_lo|tprel_hi|tprel_lo|tprel_add|got_pcrel_hi|tls_ie_pcrel_hi|tls_gd_pcrel_hi|dtprel_hi|dtprel_lo|call|call_plt)\\b"
+                },
+                {
+                    "name": "support.constant.attribute.riscv",
+                    "match": "(?i)[@%](?:function|object|progbits|nobits|note|init_array|fini_array|preinit_array|tls_object|gnu_indirect_function|common|gnu_unique_object|plt|got|pcrel)\\b"
+                }
+            ]
+        },
+        "directives": {
+            "patterns": [
+                {
+                    "name": "support.type.directive.riscv",
+                    "match": "(?i)(?<![A-Za-z0-9_.$])\\.(?:cfi_[a-z0-9_]+|text|data|rodata|bss|sdata|sbss|section|pushsection|popsection|previous|subsection|globl|global|local|weak|hidden|protected|internal|extern|comm|lcomm|common|type|size|ident|version|file|loc|line|ln|symver|align|balign[wl]?|p2align[wl]?|org|byte|2byte|4byte|8byte|half|short|hword|word|int|long|quad|dword|octa|float|single|double|uleb128|sleb128|ascii|asciz|string(?:8|16|32|64)?|zero|space|skip|fill|incbin|include|equ|equiv|eqv|set|err|error|warning|print|abort|macro|endm|exitm|purgem|altmacro|noaltmacro|rept|irp|irpc|endr|if|ifdef|ifndef|ifeq|ifne|iflt|ifle|ifgt|ifge|ifb|ifnb|ifc|ifnc|ifeqs|ifnes|else|elseif|endif|option|attribute|insn|variant_cc|dtprelword|dtpreldword|stabs|stabn|stabd|end|func|endfunc|list|nolist|title|sbttl|eject|psize|nop|nops)(?![A-Za-z0-9_.$])"
+                }
+            ]
+        },
+        "instructions-control": {
+            "patterns": [
+                {
+                    "name": "keyword.control.flow.riscv",
+                    "match": "(?i)(?<![A-Za-z0-9_.$])(?:beq|bne|beqi|bnei|blt|bge|bltu|bgeu|beqz|bnez|blez|bgez|bltz|bgtz|bgt|ble|bgtu|bleu|jal|jalr|j|jump|jr|ret|call|tail|ecall|ebreak|unimp|mret|sret|uret|dret|mnret|wfi|wrs\\.nto|wrs\\.sto|fence(?:\\.i|\\.tso)?|sfence\\.vma|sfence\\.w\\.inval|sfence\\.inval\\.ir|sinval\\.vma|hfence\\.[vg]vma|hinval\\.[vg]vma|sctrclr|pause|lpad|c\\.(?:beqz|bnez|j|jal|jr|jalr|ebreak)|cm\\.(?:jt|jalt|popretz?))(?![A-Za-z0-9_.$])"
+                }
+            ]
+        },
+        "instructions": {
+            "patterns": [
+                {
+                    "name": "keyword.mnemonic.riscv",
+                    "match": "(?i)(?<![A-Za-z0-9_.$])(?:lui|auipc|addi|addiw|slti|sltiu|xori|ori|andi|slli|slliw|srli|srliw|srai|sraiw|add|addw|sub|subw|sll|sllw|slt|sltu|sgt|sgtu|xor|srl|srlw|sra|sraw|or|and|lb|lh|lw|ld|lbu|lhu|lwu|sb|sh|sw|sd|nop|li|la|lla|lga|mv|not|neg|negw|sext\\.[bhw]|zext\\.[bhw]|seqz|snez|sltz|sgtz|rdinstreth?|rdcycleh?|rdtimeh?|mul|mulh|mulhsu|mulhu|mulw|div|divu|divw|divuw|rem|remu|remw|remuw|csrrw|csrrs|csrrc|csrrwi|csrrsi|csrrci|csrr|csrw|csrs|csrc|csrwi|csrsi|csrci|frcsr|fscsr|frrm|fsrm|fsrmi|frflags|fsflags|fsflagsi|cbo\\.(?:clean|flush|inval|zero)|prefetch\\.[irw]|ntl\\.(?:p1|pall|s1|all)|mop\\.r\\.(?:3[01]|[12]?[0-9])|mop\\.rr\\.[0-7]|ss(?:push|popchk|rdp)|lx(?:s(?:uw)?[bhwd]u?|[hwd]u?))(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "keyword.mnemonic.atomic.riscv",
+                    "match": "(?i)(?<![A-Za-z0-9_.$])(?:(?:lr|sc|amoswap|amoadd|amoxor|amoand|amoor|amomin|amomax|amominu|amomaxu|amocas)\\.[bhwdq](?:\\.(?:aqrl|aq|rl))?|ssamoswap\\.[wd]|l[bhwd]\\.aq(?:rl)?|s[bhwd]\\.(?:aq)?rl)(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "keyword.mnemonic.float.riscv",
+                    "match": "(?i)(?<![A-Za-z0-9_.$])(?:f[ls][hwdq]|f(?:add|sub|mul|div|sqrt|min|max|minm|maxm|madd|msub|nmadd|nmsub|sgnj|sgnjn|sgnjx|eq|lt|le|gt|ge|ltq|leq|class|mv|abs|neg|li|round|roundnx)\\.[hsdq]|fmv\\.(?:[hswdq]\\.x|x\\.[hswdq])|fmvh\\.x\\.[dq]|fmvp\\.[dq]\\.x|fcvt\\.(?:[hsdq]\\.(?:w|wu|l|lu|[hsdq]|bf16)|(?:w|wu|l|lu|bf16)\\.[hsdq])|fcvtmod\\.w\\.d)(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "keyword.mnemonic.compressed.riscv",
+                    "match": "(?i)(?<![A-Za-z0-9_.$])(?:c\\.(?:addi4spn|addi16sp|addi|addiw|addw|add|and|andi|fld|fldsp|flw|flwsp|fsd|fsdsp|fsw|fswsp|ld|ldsp|li|lui|lw|lwsp|mv|nop|or|sd|sdsp|slli|srai|srli|sub|subw|sw|swsp|xor|lbu|lh|lhu|sb|sh|zext\\.[bhw]|sext\\.[bh]|not|mul|mop\\.(?:1[135]|[13579])|ntl\\.(?:p1|pall|s1|all)|sspush|sspopchk)|cm\\.(?:push|pop|mva01s|mvsa01))(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "keyword.mnemonic.bitmanip.riscv",
+                    "match": "(?i)(?<![A-Za-z0-9_.$])(?:add\\.uw|sh[123]add(?:\\.uw)?|slli\\.uw|andn|orn|xnor|clz|clzw|ctz|ctzw|cpop|cpopw|max|maxu|min|minu|orc\\.b|rev8|brev8|rol|rolw|ror|rori|roriw|rorw|clmul|clmulh|clmulr|bclr|bclri|bext|bexti|binv|binvi|bset|bseti|pack[hw]?|zip|unzip|xperm[48]|czero\\.eqz|czero\\.nez|aes32(?:d|e)sm?i|aes64(?:(?:d|e)sm?|im|ks1i|ks2)|sha256(?:sig|sum)[01]|sha512(?:sig[01][hl]?|sum[01]r?)|sm3p[01]|sm4(?:ed|ks)|hlv\\.(?:b|bu|h|hu|w|wu|d)|hlvx\\.[hw]u|hsv\\.[bhwd])(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "keyword.mnemonic.vector.riscv",
+                    "match": "(?i)(?<![A-Za-z0-9_.$])(?:vsetvli|vsetivli|vsetvl|v[a-z][a-z0-9_.]*\\.(?:vvm|vxm|vim|vfm|vv|vx|vi|vf[248]?|wv|wx|wi|wf|vs|vm|mm|v\\.[vixf]|s\\.x|x\\.s|s\\.f|f\\.s|v|w|q|m))(?![A-Za-z0-9_.$])"
+                }
+            ]
+        },
+        "registers": {
+            "patterns": [
+                {
+                    "name": "variable.other.register.riscv",
+                    "match": "(?i)(?<![A-Za-z0-9_.$])(?:x(?:3[01]|[12][0-9]|[0-9])|zero|ra|sp|gp|tp|t[0-6]|s(?:1[01]|[0-9])|fp|a[0-7]|f(?:3[01]|[12][0-9]|[0-9])|ft(?:1[01]|[0-9])|fs(?:1[01]|[0-9])|fa[0-7]|v0\\.t|v(?:3[01]|[12][0-9]|[0-9]))(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "variable.other.register.csr.riscv",
+                    "match": "(?i)(?<![A-Za-z0-9_.$])(?:(?:m|s|u|vs|h)(?:status|statush|ie|ip|tvec|scratch|epc|cause|tval|counteren|envcfg|envcfgh|isa|edeleg|ideleg|tinst|tval2|gatp|atp)|satp|mvendorid|marchid|mimpid|mhartid|mconfigptr|mcountinhibit|mcycleh?|minstreth?|mhpmcounter(?:3[01]|[12][0-9]|[3-9])h?|mhpmevent(?:3[01]|[12][0-9]|[3-9])h?|pmpcfg(?:1[0-5]|[0-9])|pmpaddr(?:6[0-3]|[1-5][0-9]|[0-9])|cycleh?|timeh?|instreth?|hpmcounter(?:3[01]|[12][0-9]|[3-9])h?|fflags|frm|fcsr|vstart|vxsat|vxrm|vcsr|vl|vtype|vlenb|seed|scontext|mcontext|tselect|tdata[1-3]|dcsr|dpc|dscratch[01])(?![A-Za-z0-9_.$])"
+                }
+            ]
+        },
+        "modifiers": {
+            "patterns": [
+                {
+                    "name": "storage.modifier.riscv",
+                    "match": "(?i)(?<![A-Za-z0-9_.$])(?:rne|rtz|rdn|rup|rmm|dyn|e(?:8|16|32|64)|m(?:1|2|4|8|f2|f4|f8)|ta|tu|ma|mu)(?![A-Za-z0-9_.$])"
+                }
+            ]
+        },
+        "numbers": {
+            "patterns": [
+                {
+                    "name": "constant.numeric.hex.riscv",
+                    "match": "(?<![A-Za-z0-9_.$])0[xX][0-9a-fA-F_]+(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "constant.numeric.binary.riscv",
+                    "match": "(?<![A-Za-z0-9_.$])0[bB][01_]+(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "constant.numeric.octal.riscv",
+                    "match": "(?<![A-Za-z0-9_.$])0[oO][0-7_]+(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "constant.numeric.float.riscv",
+                    "match": "(?<![A-Za-z0-9_.$])\\d+\\.\\d+(?:[eE][+-]?\\d+)?(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "constant.numeric.decimal.riscv",
+                    "match": "(?<![A-Za-z0-9_.$])\\d+(?![A-Za-z0-9_.$])"
+                }
+            ]
+        },
+        "operators": {
+            "patterns": [
+                {
+                    "name": "keyword.operator.riscv",
+                    "match": "<<|>>|[+\\-*/%&|^~!<>=]"
+                }
+            ]
+        },
+        "punctuation": {
+            "patterns": [
+                {
+                    "name": "punctuation.separator.riscv",
+                    "match": "[,;]"
+                },
+                {
+                    "name": "punctuation.brackets.riscv",
+                    "match": "[()\\[\\]{}]"
+                }
+            ]
+        }
+    }
+}

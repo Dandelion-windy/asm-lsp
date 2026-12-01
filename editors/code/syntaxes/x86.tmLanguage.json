@@ -1,0 +1,269 @@
+{
+    "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+    "name": "x86 Assembly",
+    "scopeName": "source.asm.x86",
+    "patterns": [
+        { "include": "#preprocessor" },
+        { "include": "#comments" },
+        { "include": "#strings" },
+        { "include": "#attributes" },
+        { "include": "#labels" },
+        { "include": "#directives" },
+        { "include": "#prefixes-and-modifiers" },
+        { "include": "#instructions-control" },
+        { "include": "#instructions" },
+        { "include": "#registers" },
+        { "include": "#numbers" },
+        { "include": "#operators" },
+        { "include": "#punctuation" }
+    ],
+    "repository": {
+        "preprocessor": {
+            "patterns": [
+                {
+                    "name": "meta.preprocessor.include.x86",
+                    "match": "^\\s*(#\\s*include(?:_next)?)\\s+(<[^>]+>|\"[^\"]+\")",
+                    "captures": {
+                        "1": { "name": "keyword.control.directive.preprocessor.x86" },
+                        "2": { "name": "string.quoted.other.include.x86" }
+                    }
+                },
+                {
+                    "name": "keyword.control.directive.preprocessor.x86",
+                    "match": "^\\s*#\\s*(?:define|undef|ifdef|ifndef|if|elif|else|endif|pragma|error|warning|line)\\b"
+                },
+                {
+                    "name": "keyword.control.directive.preprocessor.x86",
+                    "match": "(?i)^\\s*%(?:i?define|xdefine|undef|assign|i?macro|endmacro|unmacro|include|if(?:def|ndef|idn|idni|num|str|token|empty|env)?|elif(?:def|ndef|idn|idni|num|str|token|empty|env)?|else|endif|rep|endrep|exitrep|use|error|warning|fatal|line|local|push|pop|rotate|strlen|substr|strcat|defstr|deftok|pathsearch|depend|pragma)\\b"
+                }
+            ]
+        },
+        "comments": {
+            "patterns": [
+                {
+                    "name": "comment.block.x86",
+                    "begin": "/\\*",
+                    "end": "\\*/",
+                    "captures": {
+                        "0": { "name": "punctuation.definition.comment.x86" }
+                    }
+                },
+                {
+                    "name": "comment.line.double-slash.x86",
+                    "match": "//.*$"
+                },
+                {
+                    "name": "comment.line.semicolon.x86",
+                    "match": ";.*$"
+                },
+                {
+                    "name": "comment.line.number-sign.x86",
+                    "match": "#.*$"
+                }
+            ]
+        },
+        "strings": {
+            "patterns": [
+                {
+                    "name": "string.quoted.double.x86",
+                    "begin": "\"",
+                    "end": "\"",
+                    "patterns": [
+                        {
+                            "name": "constant.character.escape.x86",
+                            "match": "\\\\(?:[abfnrtv\\\\\"'?]|[0-7]{1,3}|x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})"
+                        }
+                    ]
+                },
+                {
+                    "name": "string.quoted.single.x86",
+                    "begin": "'",
+                    "end": "'",
+                    "patterns": [
+                        {
+                            "name": "constant.character.escape.x86",
+                            "match": "\\\\(?:[abfnrtv\\\\\"'?]|[0-7]{1,3}|x[0-9a-fA-F]{1,2})"
+                        }
+                    ]
+                },
+                {
+                    "name": "string.quoted.other.backtick.x86",
+                    "begin": "`",
+                    "end": "`",
+                    "patterns": [
+                        {
+                            "name": "constant.character.escape.x86",
+                            "match": "\\\\(?:[abfnrtv\\\\\"'`?]|[0-7]{1,3}|x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})"
+                        }
+                    ]
+                }
+            ]
+        },
+        "attributes": {
+            "patterns": [
+                {
+                    "name": "support.constant.attribute.x86",
+                    "match": "(?i)@(?:function|object|progbits|nobits|note|init_array|fini_array|preinit_array|tls_object|gnu_indirect_function|common|gnu_unique_object|plt|pltoff|got|gotpcrel|gotpcrelx|rex_gotpcrelx|gotoff|gotpc|gotent|tlsgd|tlsld|tlsldm|dtpoff|tpoff|gottpoff|indntpoff|ntpoff|gotntpoff|size|abs|secrel32|imgrel)\\b"
+                }
+            ]
+        },
+        "labels": {
+            "patterns": [
+                {
+                    "match": "^\\s*([A-Za-z_.$?][A-Za-z0-9_.$?]*)(:{1,2})",
+                    "captures": {
+                        "1": { "name": "entity.name.function.label.x86" },
+                        "2": { "name": "punctuation.separator.label.x86" }
+                    }
+                },
+                {
+                    "match": "^\\s*(\\d+)(:)",
+                    "captures": {
+                        "1": { "name": "entity.name.function.label.x86" },
+                        "2": { "name": "punctuation.separator.label.x86" }
+                    }
+                }
+            ]
+        },
+        "directives": {
+            "patterns": [
+                {
+                    "name": "support.type.directive.x86",
+                    "match": "(?i)(?<![A-Za-z0-9_.$%])\\.(?:cfi_[a-z0-9_]+|text|data|rodata|bss|section|pushsection|popsection|previous|subsection|globl|global|local|weak|hidden|protected|internal|extern|comm|lcomm|common|type|size|ident|version|file|loc|line|ln|symver|align|balign[wl]?|p2align[wl]?|org|byte|2byte|4byte|8byte|value|short|hword|word|int|long|quad|octa|float|single|double|tfloat|uleb128|sleb128|ascii|asciz|string(?:8|16|32|64)?|zero|space|skip|fill|incbin|include|equ|equiv|eqv|set|err|error|warning|print|abort|macro|endm|exitm|purgem|altmacro|noaltmacro|rept|irp|irpc|endr|if|ifdef|ifndef|ifeq|ifne|iflt|ifle|ifgt|ifge|ifb|ifnb|ifc|ifnc|ifeqs|ifnes|else|elseif|endif|intel_syntax|att_syntax|code16(?:gcc)?|code32|code64|arch|end|func|endfunc|model|stack|code|startup|exit)(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "support.type.directive.x86",
+                    "match": "(?i)(?<![A-Za-z0-9_.$%])(?:section|segment|global|extern|common|export|import|public|extrn|bits|use16|use32|use64|default|cpu|org|alignb?|times|equ|d[bwdqtoyz]|res[bwdqtoyz]|incbin|struc|endstruc|istruc|iend|proc|endp|macro|endm|endmacro|struct|ends|union|record|typedef|proto|invoke|assume|end|r[bwdq]|dup|noprefix|prefix|readable|writable|executable)(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "support.type.directive.x86",
+                    "match": "(?i)^\\s*(?:format|entry|virtual|include|file|label)(?![A-Za-z0-9_.$])"
+                }
+            ]
+        },
+        "prefixes-and-modifiers": {
+            "patterns": [
+                {
+                    "name": "storage.modifier.prefix.x86",
+                    "match": "(?i)(?<![A-Za-z0-9_.$%])(?:lock|rep|repe|repz|repne|repnz|xacquire|xrelease|bnd|notrack|data16|data32|addr16|addr32|rex|rex64)(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "storage.modifier.size.x86",
+                    "match": "(?i)(?<![A-Za-z0-9_.$%])(?:byte|word|dword|qword|tword|tbyte|oword|dqword|xmmword|ymmword|zmmword|fword|mmword|ptr|short|near|far|rel|abs|offset|seg|wrt|strict|nosplit)(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "storage.modifier.avx512.x86",
+                    "match": "(?i)\\{(?:z|sae|r[nduz]-sae|1to(?:2|4|8|16|32))\\}"
+                }
+            ]
+        },
+        "instructions-control": {
+            "patterns": [
+                {
+                    "name": "keyword.control.flow.x86",
+                    "match": "(?i)(?<![A-Za-z0-9_.$%])(?:l?jmp[wlq]?|j(?:e|ne|z|nz|g|ge|l|le|a|ae|b|be|c|nc|o|no|s|ns|p|pe|np|po|na|nae|nb|nbe|ng|nge|nl|nle|cxz|ecxz|rcxz)|l?call[wlq]?|l?ret[wlqnf]?|iret[wdq]?|sysret[lq]?|sysexit[lq]?|loop(?:e|z|ne|nz)?[wlq]?|int(?:1|3|o)?|into|syscall|sysenter|ud[012]|hlt|icebp|bound|enter[wlq]?|leave[wlq]?|endbr32|endbr64|vmcall|vmlaunch|vmresume|vmmcall)(?![A-Za-z0-9_.$])"
+                }
+            ]
+        },
+        "instructions": {
+            "patterns": [
+                {
+                    "name": "keyword.mnemonic.x86",
+                    "match": "(?i)(?<![A-Za-z0-9_.$%])(?:mov(?:abs[lq]?|be[wlq]?|dir(?:i|64b)|zx[bwlq]*|sx[dbwlq]*|zb[wlq]?|zw[lq]?|zl[q]?|sb[wlq]?|sw[lq]?|sl[q]?|s[bwdq]?|nti[lq]?|[bwlq])?|lea[wlq]?|push(?:a[dw]?|f[dqw]?|[wlq])?|pop(?:a[dw]?|f[dqw]?|[wlq])?|xchg[bwlq]?|cmpxchg(?:8b|16b|[bwlq])?|cmp(?:b|be|l|le|nb|nbe|nl|nle|no|np|ns|nz|o|p|s|z)xadd|xadd[bwlq]?|bswap[lq]?|cbw|cbtw|cwde|cwtl|cdqe|cltq|cwd|cwtd|cdq|cltd|cqo|cqto|xlatb?|add[bwlq]?|adc[bwlq]?|adcx[lq]?|adox[lq]?|sub[bwlq]?|sbb[bwlq]?|inc[bwlq]?|dec[bwlq]?|neg[bwlq]?|mul[bwlq]?|mulx[lq]?|imul[bwlq]?|div[bwlq]?|idiv[bwlq]?|cmp[bwlq]?|test[bwlq]?|and[bwlq]?|andn[lq]?|or[bwlq]?|xor[bwlq]?|not[bwlq]?|shl[bwlq]?|shr[bwlq]?|sal[bwlq]?|sar[bwlq]?|rol[bwlq]?|ror[bwlq]?|rcl[bwlq]?|rcr[bwlq]?|shld[wlq]?|shrd[wlq]?|shlx[lq]?|shrx[lq]?|sarx[lq]?|rorx[lq]?|bt[crs]?[wlq]?|bsf[wlq]?|bsr[wlq]?|lzcnt[wlq]?|tzcnt[wlq]?|popcnt[wlq]?|bextr[lq]?|blsi[lq]?|blsmsk[lq]?|blsr[lq]?|bzhi[lq]?|pdep[lq]?|pext[lq]?|blc(?:fill|i|ic|msk|s)|bls(?:fill|ic)|t1mskc|tzmsk|a(?:aa|ad|am|as|add|and|or|xor)|da[as]|cmov(?:e|ne|z|nz|g|ge|l|le|a|ae|b|be|c|nc|o|no|s|ns|p|pe|np|po|na|nae|nb|nbe|ng|nge|nl|nle)[wlq]?|set(?:e|ne|z|nz|g|ge|l|le|a|ae|b|be|c|nc|o|no|s|ns|p|pe|np|po|na|nae|nb|nbe|ng|nge|nl|nle)b?|cmps[bwdq]?|scas[bwdq]?|lods[bwdq]?|stos[bwdq]?|ins[bwd]?|outs[bwd]?|in[bwl]?|out[bwl]?|clc|stc|cmc|cld|std|cli|sti|lahf|sahf|nop[wlq]?|pause|cpuid|rdtsc|rdtscp|rdpmc|rdpid|rdpru|rdmsr|wrmsr|rdfsbase|rdgsbase|wrfsbase|wrgsbase|rdrand|rdseed|mfence|lfence|sfence|serialize|clflush(?:opt)?|clwb|cldemote|clzero|prefetch(?:nta|it[01]|t[012]|wt1|w)?|lgdt|sgdt|lidt|sidt|lldt|sldt|ltr|str|lmsw|smsw|clts|arpl|lar|lsl|verr|verw|invd|wbinvd|invlpg|invpcid|swapgs|monitorx?|mwaitx?|umonitor|umwait|tpause|mcommit|xgetbv|xsetbv|xsave(?:opt|c|s)?(?:64)?|xrstor(?:s)?(?:64)?|xabort|xbegin|xend|xtest|crc32[bwlq]?|rdssp[dq]|incssp[dq]|saveprevssp|rstorssp|wrss[dq]|wruss[dq]|setssbsy|clrssbsy)(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "keyword.mnemonic.fpu.x86",
+                    "match": "(?i)(?<![A-Za-z0-9_.$%])(?:f(?:2xm1|abs|addp?|bld|bstp|chs|nclex|clex|cmov(?:b|be|e|nb|nbe|ne|nu|u)|comp?p?|comi?p?|cos|decstp|divr?p?|free|iadd|icomp?p?|idivr?|ild|imul|incstp|ninit|init|istt?p?|isubr?|ld(?:1|cw|env|l2e|l2t|lg2|ln2|pi|z)?|mulp?|nop|patan|prem1?|ptan|rndint|scale|sin|sincos|sqrt|st(?:cw|env|p|sw)?|nst(?:cw|env|sw)|subr?p?|tst|ucomp?p?|ucomi?p?|wait|xam|xch|xrstor(?:64)?|xsave(?:64)?|xtract|yl2x(?:p1)?|emms)|wait)(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "keyword.mnemonic.simd.x86",
+                    "match": "(?i)(?<![A-Za-z0-9_.$%])(?:emms|ldmxcsr|stmxcsr|ldtilecfg|sttilecfg|tile(?:loadd(?:t1)?|release|stored|zero)|tdp(?:bf16ps|fp16ps|b[su][su]d)|tcmm(?:im|rl)fp16ps|k(?:add|andn?|mov|not|or|ortest|shiftl|shiftr|test|unpck|xnor|xor)[bdqw]+|mov(?:aps|apd|ups|upd|d|q|dqa|dqu|dq2q|q2dq|ntdq|ntdqa|ntps|ntpd|ntq|ntss|ntsd|ss|sd|ps|pd|lps|hps|lpd|hpd|lhps|hlps|mskps|mskpd|ddup|shdup|sldup)|maskmov(?:dqu|q)|lddqu|add(?:ps|pd|ss|sd|subps|subpd)|sub(?:ps|pd|ss|sd)|mul(?:ps|pd|ss|sd)|div(?:ps|pd|ss|sd)|sqrt(?:ps|pd|ss|sd)|rsqrt(?:ps|ss)|rcp(?:ps|ss)|min(?:ps|pd|ss|sd)|max(?:ps|pd|ss|sd)|hadd(?:ps|pd)|hsub(?:ps|pd)|and(?:ps|pd)|andn(?:ps|pd)|or(?:ps|pd)|xor(?:ps|pd)|cmp(?:eq|lt|le|unord|neq|nlt|nle|ord)?(?:ps|pd|ss|sd)|u?comi(?:ss|sd)|cvt(?:d?q2p[ds]|p[ds]2d?q|p[ds]2p[ds]|p[ds]2pi|pi2p[ds]|s[ds]2si|s[ds]2s[ds]|si2s[ds]|t(?:p[ds]2d?q|p[ds]2pi|s[ds]2si))[lq]?|shuf(?:ps|pd)|unpck[hl](?:ps|pd)|blendv?(?:ps|pd)|dp(?:ps|pd)|round(?:ps|pd|ss|sd)|extractps|insertps|extrq|insertq|p(?:abs[bwd]|add(?:u?s)?[bwdq]|alignr|andn?|avg(?:usb|[bw])|blend(?:vb|w)|clmulqdq|cmpeq[bwdq]|cmpgt[bwdq]|cmp[ei]str[im][lq]?|extr[bwdq]|f(?:2i[dw]|acc|add|cmp(?:eq|ge|gt)|max|min|mul|nacc|pnacc|rcp(?:it[12]|v)?|rsqit1|rsqrtv?|subr?)|hadd(?:sw|[wd])|hsub(?:sw|[wd])|hminposuw|i2f[dw]|insr[bwdq]|madd(?:ubsw|wd)|max[su][bwd]|min[su][bwd]|movmskb|mov[sz]x(?:b[wdq]|w[dq]|dq)|mul(?:dq|hrsw|hrw|huw|hw|ld|lw|udq)|or|sadbw|shuf(?:b|d|hw|lw|w)|sign[bwd]|sll(?:dq|[wdq])|sra[wd]|srl(?:dq|[wdq])|sub(?:u?s)?[bwdq]|swapd|test|unpck[hl](?:bw|wd|dq|qdq)|xor)|pack(?:ssdw|sswb|usdw|uswb)|mpsadbw|aes(?:dec(?:last)?|enc(?:last)?|imc|keygenassist)|sha(?:1msg[12]|1nexte|1rnds4|256msg[12]|256rnds2)|gf2p8(?:affine(?:inv)?qb|mulb)|v(?:zero(?:all|upper)|broadcast[a-z0-9]+|pbroadcast[a-z0-9]+|extract(?:ps|[fi](?:128|32x[48]|64x[24]))|insert(?:ps|[fi](?:128|32x[48]|64x[24]))|maskmov[a-z0-9]+|pmaskmov[dq]|perm(?:2[fi]128|2[fi]32x[48]|2[fi]64x[24]|il2?p[ds]|p[ds]|q|d|w|b|i2[a-z0-9]+|t2[a-z0-9]+)|gather[a-z0-9]+|pgather[a-z0-9]+|scatter[a-z0-9]+|pscatter[a-z0-9]+|f(?:c?madd|c?mul|msub|nmadd|nmsub|maddsub|msubadd)(?:[123]{3})?[a-z0-9]+|frcz[ps][ds]|exp2p[ds]|mov[a-z0-9]+|add[a-z0-9]+|sub[a-z0-9]+|mul[a-z0-9]+|div[a-z0-9]+|sqrt[a-z0-9]+|rsqrt[a-z0-9]+|rcp[a-z0-9]+|min[a-z0-9]+|max[a-z0-9]+|hadd[a-z0-9]+|hsub[a-z0-9]+|and[a-z0-9]+|or(?:p[ds]|q|d)|xor(?:p[ds]|q|d)|cmp[a-z0-9]+|u?comi[a-z0-9]+|cvt[a-z0-9]+|shuf[a-z0-9]+|unpck[a-z0-9]+|blend[a-z0-9]+|dp[a-z0-9]+|round[a-z0-9]+|align[dq]|compress[a-z0-9]+|expand[a-z0-9]+|fixupimm[a-z0-9]+|fpclass[a-z0-9]+|getexp[a-z0-9]+|getmant[a-z0-9]+|range[a-z0-9]+|reduce[a-z0-9]+|rndscale[a-z0-9]+|scalef[a-z0-9]+|test(?:p[ds])|p(?:abs|add|alignr|and|avg|blend|clmul|cmov|cmp|comu?[bwdq]|compress|conflict|dp|expand|extr|hadd|hminposuw|hsub|insr|lzcnt|macs?[sd][dwq][dhwl]?|madcs?swd|madd|max|min|mov|mul|or|opcnt|perm|ro[lr]|rot[bwdq]|sad|sha[bwdq]|shl(?:d(?:v?[dwq])?|[bwdq])|shrd(?:v?[dwq])?|shuf|sign|sll|sra|srl|sub|ternlog|test|unpck|xor)[a-z0-9]*|pack[a-z0-9]+|aes[a-z0-9]+|sha512(?:msg[12]|rnds2)|sm3(?:msg[12]|rnds2)|sm4(?:key4|rnds4)|gf2p8[a-z0-9]+|lddqu|ldmxcsr|stmxcsr|maskmovdqu|mpsadbw|psadbw|dbpsadbw|pcmp[a-z0-9]+|4f[a-z0-9]+|4dp[a-z0-9]+|bcst[a-z0-9]+))(?![A-Za-z0-9_.$])"
+                }
+            ]
+        },
+        "registers": {
+            "patterns": [
+                {
+                    "name": "variable.other.register.x86",
+                    "match": "(?i)(?<![A-Za-z0-9_.$])%?(?:[er]?[abcd]x|[er]?[sb]p|[er]?[sd]i|[er]?ip|[abcd][hl]|[sb]pl|[sd]il|r(?:1[0-5]|[89])[bwd]?|fs\\.base|gs\\.base|cs|ds|es|fs|gs|ss|cr(?:1[0-5]|[0-9])|dr(?:1[0-5]|[0-9])|tr[0-7]?|xcr0|flags|eflags|rflags|mxcsr|gdtr|idtr|ldtr|ia32_efer|kernelgsbase|st\\([0-7]\\)|st[0-7]?|mm[0-7]|[xyz]mm(?:3[01]|[12][0-9]|[0-9])|k[0-7]|bnd[0-3]|tmm[0-7])(?![A-Za-z0-9_.$])"
+                }
+            ]
+        },
+        "numbers": {
+            "patterns": [
+                {
+                    "match": "(\\$)(-?0[xX][0-9a-fA-F_]+)",
+                    "captures": {
+                        "1": { "name": "punctuation.definition.immediate.x86" },
+                        "2": { "name": "constant.numeric.hex.x86" }
+                    }
+                },
+                {
+                    "match": "(\\$)(-?0[bB][01_]+)",
+                    "captures": {
+                        "1": { "name": "punctuation.definition.immediate.x86" },
+                        "2": { "name": "constant.numeric.binary.x86" }
+                    }
+                },
+                {
+                    "match": "(\\$)(-?0[oO][0-7_]+)",
+                    "captures": {
+                        "1": { "name": "punctuation.definition.immediate.x86" },
+                        "2": { "name": "constant.numeric.octal.x86" }
+                    }
+                },
+                {
+                    "match": "(\\$)(-?\\d+)",
+                    "captures": {
+                        "1": { "name": "punctuation.definition.immediate.x86" },
+                        "2": { "name": "constant.numeric.decimal.x86" }
+                    }
+                },
+                {
+                    "name": "punctuation.definition.immediate.x86",
+                    "match": "\\$(?=[A-Za-z_.(])"
+                },
+                {
+                    "name": "constant.numeric.hex.x86",
+                    "match": "(?<![A-Za-z0-9_.$])(?:0[xX][0-9a-fA-F_]+|[0-9][0-9a-fA-F_]*[hH])(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "constant.numeric.binary.x86",
+                    "match": "(?<![A-Za-z0-9_.$])(?:0[bB][01_]+|[01][01_]*[bB])(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "constant.numeric.octal.x86",
+                    "match": "(?<![A-Za-z0-9_.$])(?:0[oO][0-7_]+|[0-7][0-7_]*[qQoO])(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "constant.numeric.float.x86",
+                    "match": "(?<![A-Za-z0-9_.$])\\d+\\.\\d+(?:[eE][+-]?\\d+)?(?![A-Za-z0-9_.$])"
+                },
+                {
+                    "name": "constant.numeric.decimal.x86",
+                    "match": "(?<![A-Za-z0-9_.$])\\d+(?![A-Za-z0-9_.$])"
+                }
+            ]
+        },
+        "operators": {
+            "patterns": [
+                {
+                    "name": "keyword.operator.x86",
+                    "match": "<<|>>|[+\\-*/%&|^~!<>=:?$]"
+                }
+            ]
+        },
+        "punctuation": {
+            "patterns": [
+                {
+                    "name": "punctuation.separator.x86",
+                    "match": ","
+                },
+                {
+                    "name": "punctuation.brackets.x86",
+                    "match": "[()\\[\\]{}]"
+                }
+            ]
+        }
+    }
+}
