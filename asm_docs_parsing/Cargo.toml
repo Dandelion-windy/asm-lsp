@@ -1,0 +1,22 @@
+[package]
+name = "asm_docs_parsing"
+publish = false
+version = "0.1.0"
+description = "Parse and Serialize asm xml files"
+categories.workspace = true
+keywords.workspace = true
+readme.workspace = true
+repository.workspace = true
+license.workspace = true
+edition.workspace = true
+
+[dependencies]
+bincode.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+clap.workspace = true
+quick-xml = { version = "0.37.4", features = ["serialize"] }
+asm-lsp = { path = "../asm-lsp" }
+
+[lints]
+workspace = true
